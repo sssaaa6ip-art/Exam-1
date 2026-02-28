@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Test - EXAM 1</title>
+<style>
+body{
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  background:radial-gradient(circle at 20% 20%,#1a2a6c,transparent 40%),radial-gradient(circle at 80% 80%,#16222a,transparent 40%),linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;color:white;overflow-x:hidden;padding:20px;box-sizing:border-box;
+}
+.box{
+  background:rgba(255,255,255,0.08);backdrop-filter:blur(15px);padding:30px;border-radius:18px;width:100%;max-width:550px;text-align:center;
+  box-shadow:0 0 25px rgba(0,150,255,0.7);border:1px solid rgba(0,150,255,0.5);animation:fadeIn 0.5s ease-in;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+h2{color:#00c6ff;text-shadow:0 0 10px #00c6ff,0 0 20px #0072ff;margin-bottom:20px}
+#name{width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:2px solid rgba(0,198,255,0.5);
+  background:rgba(255,255,255,0.1);color:white;font-size:16px;box-sizing:border-box;direction:rtl}
+#name::placeholder{color:rgba(255,255,255,0.6)}
+#timer{font-size:28px;color:#ff3b3b;margin:15px 0;font-weight:bold;text-shadow:0 0 10px red;direction:ltr;display:inline-block}
+#question{margin:20px 0;font-size:18px;line-height:1.6;min-height:60px}
+#answers{text-align:right;margin:20px 0}
+#answers div{margin:12px 0;padding:10px 15px;background:rgba(0,150,255,0.1);border-radius:8px;cursor:pointer;transition:0.3s;border:1px solid transparent}
+#answers div:hover{background:rgba(0,150,255,0.25);border-color:#00c6ff}
+#answers input[type="radio"]{margin-left:10px;transform:scale(1.2);cursor:pointer}
+#answerInput{width:100%;padding:12px;border-radius:8px;border:2px solid rgba(0,198,255,0.5);
+  background:rgba(255,255,255,0.1);color:white;font-size:16px;box-sizing:border-box;direction:rtl;margin-top:10px}
+button{padding:12px 30px;background:linear-gradient(45deg,#0072ff,#00c6ff);border:none;border-radius:10px;color:white;font-size:16px;font-weight:bold;
+  cursor:pointer;box-shadow:0 0 15px #00c6ff;transition:0.3s;margin:10px 5px}
+button:hover{transform:scale(1.05);box-shadow:0 0 25px #00c6ff}
+button:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.footer{margin-top:25px;font-size:14px;color:#00eaff;text-shadow:0 0 5px #00eaff,0 0 10px #00eaff,0 0 20px #0072ff;line-height:1.8}
+.note{margin-top:15px;color:#ffcc00;font-weight:bold;text-shadow:0 0 10px #ffcc00;font-size:14px;padding:10px;background:rgba(255,204,0,0.1);
+  border-radius:8px;border:1px solid rgba(255,204,0,0.3)}
+#result{font-size:20px;color:#00ff88;margin:20px 0;text-shadow:0 0 10px #00ff88}
+.progress{width:100%;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;margin:15px 0;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,#0072ff,#00c6ff);width:0%;transition:width 0.3s}
+.pulse{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,198,255,0.7)}70%{box-shadow:0 0 0 10px rgba(0,198,255,0)}100%{box-shadow:0 0 0 0 rgba(0,198,255,0)}}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>🔐 Cybersecurity Terms Test - EXAM 1</h2>
+  <div id="startScreen">
+    <input id="name" placeholder="✍️ اكتب اسمك الكامل هنا" autocomplete="name">
+    <br>
+    <button id="startBtn" class="pulse">🚀 ابدأ الاختبار</button>
+  </div>
+  <div id="quizScreen" style="display:none;">
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div id="timer">30</div>
+    <div id="question"></div>
+    <div id="answers"></div>
+    <button id="nextBtn" disabled>التالي ➡️</button>
+  </div>
+  <div id="finishScreen" style="display:none;">
+    <div id="result"></div>
+    <button onclick="location.reload()">🔄 إعادة الاختبار</button>
+  </div>
+  <div class="note">⚠️ ملاحظة: كل سؤال له 30 ثانية فقط للإجابة</div>
+  <div class="footer">تمت البرمجة بواسطة علي عدنان كاظم<br>Programmed by Ali Adnan Kazem © 2026</div>
+</div>
+<script>
+const TELEGRAM_BOT_TOKEN="8704472439:AAEd9hb8o7wGNl8AmL639EgyDH05Q_NxRZM";
+const TELEGRAM_CHAT_ID="8247008611";
+let questions=[
+  {q:"ترجم للإنجليزية: تشفير",a:["Encryption","Encoding","Security"],c:0,type:"text"},
+  {q:"ترجم للعربية: User",a:["مستخدم","نظام","برنامج"],c:0,type:"text"},
+  {q:"ترجم للعربية: Database",a:["قاعدة بيانات","بيانات","معلومات"],c:0,type:"text"},
+  {q:"ترجم للإنجليزية: سحابة",a:["Cloud","Network","System"],c:0,type:"text"},
+  {q:"ترجم للعربية: Update",a:["تحديث","ترقية","تطوير"],c:0,type:"text"},
+  {q:"ترجم للإنجليزية: نظام تشغيل",a:["Operating System","Operation System","Operate System"],c:0,type:"text"},
+  {q:"ترجم للإنجليزية: شبكة",a:["Network","Internet","Connection"],c:0,type:"text"},
+  {q:"ترجم للعربية: Malware",a:["برمجية خبيثة","فيروس","برنامج ضار"],c:0,type:"text"},
+  {q:"أي مما يلي يُعتبر نظام تشغيل مُستخدم في الإختراق والإختبارات الإختراقية؟",a:["Python","Kali Linux","Pinterest"],c:1,type:"radio"},
+  {q:"في بعض الأحيان يكون التصرف غير الأخلاقي مسموح به بدون إذن:",a:["صح","خطأ","أحياناً"],c:1,type:"radio"}
+];
+let currentQuestionIndex=0,score=0,timeLeft=30,timerInterval,userName="";
+const startScreen=document.getElementById("startScreen"),quizScreen=document.getElementById("quizScreen"),
+  finishScreen=document.getElementById("finishScreen"),nameInput=document.getElementById("name"),
+  startBtn=document.getElementById("startBtn"),nextBtn=document.getElementById("nextBtn"),
+  questionEl=document.getElementById("question"),answersEl=document.getElementById("answers"),
+  timerEl=document.getElementById("timer"),resultEl=document.getElementById("result"),
+  progressBar=document.getElementById("progressBar");
+
+startBtn.onclick=function(){
+  userName=nameInput.value.trim();
+  if(userName===""){nameInput.style.borderColor="#ff3b3b";setTimeout(()=>nameInput.style.borderColor="",2000);alert("⚠️ يرجى كتابة اسمك أولاً");return}
+  startScreen.style.display="none";quizScreen.style.display="block";loadQuestion();
+};
+
+function loadQuestion(){
+  if(currentQuestionIndex>=questions.length){finishQuiz();return}
+  progressBar.style.width=((currentQuestionIndex)/questions.length)*100+"%";
+  resetTimer();
+  const q=questions[currentQuestionIndex];
+  questionEl.innerHTML="<strong>سؤال "+(currentQuestionIndex+1)+":</strong><br>"+q.q;
+  answersEl.innerHTML="";
+  
+  if(q.type==="text"){
+    const input=document.createElement("input");
+    input.type="text";
+    input.id="answerInput";
+    input.placeholder="اكتب إجابتك هنا...";
+    input.oninput=function(){
+      if(this.value.trim()!=="")nextBtn.disabled=false;
+      else nextBtn.disabled=true;
+    };
+    input.onkeypress=function(e){
+      if(e.key==="Enter"&&!nextBtn.disabled)checkAnswer();
+    };
+    answersEl.appendChild(input);
+    input.focus();
+  }else{
+    q.a.forEach((answer,index)=>{
+      const div=document.createElement("div");
+      div.innerHTML='<input type="radio" name="answer" id="ans'+index+'" value="'+index+'"><label for="ans'+index+'" style="cursor:pointer">'+answer+"</label>";
+      answersEl.appendChild(div);
+      div.onclick=(e)=>{if(e.target.tagName!=="INPUT"){document.getElementById("ans"+index).checked=true;nextBtn.disabled=false}}
+    });
+    document.querySelectorAll('input[name="answer"]').forEach(radio=>{radio.onchange=()=>nextBtn.disabled=false});
+  }
+  nextBtn.disabled=true;
+  nextBtn.onclick=checkAnswer;
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);timeLeft=30;timerEl.textContent=timeLeft;timerEl.style.color="#ff3b3b";
+  timerInterval=setInterval(()=>{timeLeft--;timerEl.textContent=timeLeft;if(timeLeft<=3)timerEl.style.color="#ff0000";
+  if(timeLeft<=0){clearInterval(timerInterval);autoSubmit()}},1000);
+}
+
+function autoSubmit(){nextBtn.disabled=true;checkAnswer()}
+
+function checkAnswer(){
+  clearInterval(timerInterval);
+  const q=questions[currentQuestionIndex];
+  let isCorrect=false;
+  
+  if(q.type==="text"){
+    const userAnswer=document.getElementById("answerInput").value.trim();
+    const correctAnswer=q.a[q.c];
+    if(userAnswer===correctAnswer)isCorrect=true;
+  }else{
+    const selected=document.querySelector('input[name="answer"]:checked');
+    if(selected&&parseInt(selected.value)===q.c)isCorrect=true;
+  }
+  
+  if(isCorrect)score++;
+  setTimeout(()=>{currentQuestionIndex++;loadQuestion()},300);
+}
+
+async function finishQuiz(){
+  quizScreen.style.display="none";finishScreen.style.display="block";progressBar.style.width="100%";
+  resultEl.innerHTML="✅ تم ارسال النتيجة الخاصة بك الى المبرمج بنجاح";
+  await sendToTelegram();
+}
+
+async function sendToTelegram(){
+  const percentage=Math.round((score/questions.length)*100);
+  const message=`📊 <b>نتيجة اختبار الأمن السيبراني - EXAM 1</b>\n━━━━━━━━━━━━━━\n👤 <b>الاسم:</b> ${userName}\n🎯 <b>الدرجة:</b> ${score} / ${questions.length}\n📈 <b>النسبة:</b> ${percentage}%\n⏰ <b>التاريخ:</b> ${new Date().toLocaleDateString('ar-IQ')}\n━━━━━━━━━━━━━━\n🔐 <i>Cyber Test by Ali Adnan Kazem</i>`;
+  const url=`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+  try{
+    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:TELEGRAM_CHAT_ID,text:message,parse_mode:'HTML',disable_web_page_preview:true})});
+    const data=await response.json();console.log("Telegram Response:",data);
+  }catch(error){console.error("Connection failed:",error)}
+}
+
+nameInput.addEventListener("keypress",function(e){if(e.key==="Enter")startBtn.click()});
+</script>
+</body>
+</html>
